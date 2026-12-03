@@ -1,36 +1,46 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TourKuy
 
-## Getting Started
+**TourKuy** adalah aplikasi web mobile-first *Collaborative Trip & Staycation Planner* untuk rombongan dengan akses cepat tanpa wajib login menggunakan Magic Link (`/trip/[shareCode]`).
 
-First, run the development server:
+Dibangun dengan **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Lucide Icons**, dan **Supabase** (PostgreSQL + Realtime).
+
+## Fitur Utama
+
+1. **Landing & Buat Trip Baru (`/`)**
+   - Buat trip baru dengan Nama Trip, Destinasi, Tanggal Mulai & Selesai, serta daftar peserta.
+   - Otomatis menghasilkan `share_code` unik 6 karakter dan mengarahkan ke `/trip/[shareCode]`.
+   - Quick-join bagi peserta yang sudah menerima kode 6 karakter.
+
+2. **Halaman Detail Trip (`/trip/[shareCode]`)**
+   - Header trip dengan judul, destinasi, rentang tanggal, indikator **Live Sync**, dan tombol **Salin Link Undangan**.
+   - **Tab Rundown**: Jadwal kegiatan dikelompokkan per hari (`day_number`), jam, tombol buka Google Maps, catatan, checkbox selesai, serta modal tambah & edit kegiatan.
+   - **Tab Patungan (Split Bill)**: Kartu ringkasan **Penyelesaian Patungan** otomatis dengan algoritma penyederhanaan transaksi minimal (`lib/splitBill.ts`), rincian saldo per peserta, tombol salin ringkasan untuk WhatsApp, riwayat pengeluaran, dan form tambah/edit pengeluaran dengan pemilih peserta yang ikut patungan.
+   - **Tab Peserta & Info**: Daftar peserta dengan catatan pembagian kamar/kendaraan (`allocation_note`) yang bisa diedit inline, tambah peserta baru, serta **Checklist Perlengkapan Bersama** yang dapat dicentang dan ditugaskan ke peserta tertentu.
+
+3. **Sinkronisasi Real-Time**
+   - Perubahan pada tabel `trips`, `participants`, `itineraries`, `expenses`, dan `checklists` langsung tersinkron ke perangkat semua peserta melalui Supabase Realtime.
+
+## Cara Setup & Menjalankan
+
+### 1. Siapkan Database Supabase
+1. Buat project baru di [Supabase](https://supabase.com).
+2. Buka **SQL Editor** di dashboard Supabase.
+3. Jalankan seluruh isi file [`supabase/schema.sql`](./supabase/schema.sql) untuk membuat tabel, indeks, RLS policy kolaboratif, dan mengaktifkan publikasi **Supabase Realtime**.
+
+### 2. Konfigurasi Environment Variable
+Salin `.env.example` menjadi `.env.local`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Isi `NEXT_PUBLIC_SUPABASE_URL` dan `NEXT_PUBLIC_SUPABASE_ANON_KEY` dari **Project Settings → API** di Supabase.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Install & Jalankan Aplikasi
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Buka [http://localhost:3000](http://localhost:3000) di browser.
